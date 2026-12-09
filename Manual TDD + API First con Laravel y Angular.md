@@ -1391,7 +1391,10 @@ function contrato()
 // Con parámetros de ruta se usa la ruta del contrato: '/api/tasks/{taskId}/labels'
 expect()->extend('toMatchContract', function (string $path, string $method) {
     // validate() lanza una excepción con el detalle si la respuesta no cumple el contrato
-    expect(contrato()->validate($this->value->baseResponse, $path, $method))->toBeTrue();
+    /** @var \Illuminate\Testing\TestResponse $response */
+    $response = $this->value; // la respuesta del test: indica su tipo al editor
+
+    expect(contrato()->validate($response->baseResponse, $path, $method))->toBeTrue();
 
     return $this;
 });
