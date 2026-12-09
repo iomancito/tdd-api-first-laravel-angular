@@ -383,6 +383,8 @@ feat/...    ●────●────●──┘    \             /
 
 Ventajas: se ve qué commits forman cada funcionalidad, y una funcionalidad entera se puede deshacer con un solo `git revert -m 1 <commit-de-merge>`.
 
+**Las ramas se conservan.** Al terminar, la rama no se borra: se mantiene en local y se sube a GitHub. Así `git branch -a` muestra el registro de todos los cambios hechos, y cualquier rama se puede consultar o comparar más adelante (`git log main..feat/contract-tasks-labels`, `git diff main feat/…`). Una rama terminada **no se reutiliza**: cada cambio nuevo, aunque corrija algo de una rama anterior, empieza en una rama nueva creada desde `main`.
+
 **Configura el repositorio una vez**, para que Git aplique la norma aunque se te olvide el `--no-ff`:
 
 ```bash
@@ -407,11 +409,13 @@ git commit -m "feat(contract): define tareas, etiquetas y su relación m:n"
 # 4. Al terminar: volver a main y unir la rama sin fast-forward
 git switch main
 git merge --no-ff feat/contract-tasks-labels
-git branch -d feat/contract-tasks-labels  # borrar la rama ya unida
+
+# 5. Subir main y la rama a GitHub. La rama se conserva: no se borra
 git push
+git push -u origin feat/contract-tasks-labels
 ```
 
-El mensaje que Git propone para el merge (`Merge branch 'feat/contract-tasks-labels'`) se deja tal cual: las herramientas de Conventional Commits reconocen los commits de merge y no los validan. Cuando el CI y las revisiones estén montados (Pasos 9 y 10), el paso 4 se hará desde un *pull request* en GitHub, con el botón **Create a merge commit**, que hace lo mismo que `--no-ff`.
+El mensaje que Git propone para el merge (`Merge branch 'feat/contract-tasks-labels'`) se deja tal cual: las herramientas de Conventional Commits reconocen los commits de merge y no los validan. Cuando el CI y las revisiones estén montados (Pasos 9 y 10), el paso 4 se hará desde un *pull request* en GitHub, con el botón **Create a merge commit**, que hace lo mismo que `--no-ff`. Tras el merge, GitHub ofrece el botón **Delete branch**: no lo pulses, porque la rama se conserva.
 
 **Ramas sugeridas para seguir este manual:**
 
@@ -970,7 +974,8 @@ git add contract/openapi.yaml
 git commit -m "feat(contract): define tareas, etiquetas y su relación m:n"
 git switch main
 git merge --no-ff feat/contract-tasks-labels
-git branch -d feat/contract-tasks-labels
+git push
+git push -u origin feat/contract-tasks-labels   # la rama se conserva, también en GitHub
 ```
 
 ## Paso 3 · Validar el contrato con Spectral
@@ -3357,7 +3362,7 @@ El último paso convierte el CI en obligatorio. En GitHub: **Settings → Rules 
 - **Require a pull request before merging**: nadie sube directamente a `main`. Dentro de esta opción, en **Allowed merge methods**, deja solo **Merge**: así el único botón disponible es *Create a merge commit*, que equivale a `git merge --no-ff`.
 - **No actives *Require linear history***: exige un historial sin commits de merge y es incompatible con nuestra norma de `--no-ff`.
 
-Si tu cuenta no muestra *Allowed merge methods*, haz lo mismo en **Settings → General → Pull Requests**: deja marcada solo **Allow merge commits** y desmarca *Allow squash merging* y *Allow rebase merging*. Ahí mismo puedes activar **Automatically delete head branches** para que GitHub borre la rama tras el merge.
+Si tu cuenta no muestra *Allowed merge methods*, haz lo mismo en **Settings → General → Pull Requests**: deja marcada solo **Allow merge commits** y desmarca *Allow squash merging* y *Allow rebase merging*. Deja **desactivada** la opción **Automatically delete head branches**: las ramas se conservan después del merge (apartado 1.5).
 - **Require status checks to pass**: añade los cuatro jobs (*Contrato*, *Backend (Pest)*, *Frontend (Vitest)* y *E2E (Playwright)*).
 
 Documentación: [About rulesets](https://docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
@@ -3456,7 +3461,7 @@ Cada parte del trabajo va en **su propia rama y su propio pull request**, unido 
 3. **Pasos pequeños.** Un test, el código mínimo, verde y commit. Ciclos de minutos, no de horas.
 4. **El código generado no se toca.** Se regenera.
 5. **Si el CI está en rojo, arreglarlo es lo primero.** Un CI que todo el mundo ignora no protege nada.
-6. **Una rama por cambio, commits convencionales y merge `--no-ff`.** Nada se hace directamente en `main`, y cada mensaje dice qué tipo de cambio es y dónde.
+6. **Una rama por cambio, commits convencionales y merge `--no-ff`.** Nada se hace directamente en `main`, cada mensaje dice qué tipo de cambio es y dónde, y las ramas terminadas se conservan como registro.
 
 ## Glosario
 
@@ -3511,6 +3516,7 @@ Cada parte del trabajo va en **su propia rama y su propio pull request**, unido 
 | commitlint: *"scope must be one of […]"* | El ámbito no es uno de los del proyecto | Usa `contract`, `backend`, `frontend`, `e2e`, `ci` o `deps`, u omite el ámbito |
 | commitlint: *"subject must not be sentence-case…"* | La descripción empieza por mayúscula | Escríbela en minúscula: `feat(backend): añade…` |
 | `git pull` falla con *"Not possible to fast-forward"* | Hay commits en tu `main` local que no están en GitHub (se hizo algo directamente en `main`) | Lleva esos commits a una rama (`git switch -c fix/…`), devuelve `main` a su estado remoto (`git switch main` y `git reset --hard origin/main`) y une la rama con un pull request |
+| Se ha borrado una rama por error | Se ejecutó `git branch -d` o se pulsó **Delete branch** en GitHub | Si estaba subida: `git switch feat/…` la recupera desde GitHub. Si no, busca su último commit en `git reflog` y recréala con `git branch feat/… <commit>` |
 | El historial no muestra el commit de merge de una rama | Se hizo `git merge` sin `--no-ff` y sin la configuración `merge.ff false` | Ejecuta `git config merge.ff false` en el repositorio (apartado 1.6) |
 | El commit tarda mucho | Los hooks ejecutan muchos tests | Normal al principio; si molesta, deja en el hook solo los tests unitarios y el resto en CI |
 | *"SQLSTATE[HY000] [2002] No se puede establecer una conexión…"* | MariaDB no está arrancado | En Laragon, pulsa **Start All** |
