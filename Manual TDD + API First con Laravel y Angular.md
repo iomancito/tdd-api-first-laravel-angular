@@ -1411,9 +1411,11 @@ public function boot(): void
 {
     // Fuera de producción, leer una relación que no se ha cargado lanza una excepción.
     // Así los tests detectan el problema N+1.
-    Model::preventLazyLoading(! $this->app->isProduction());
+    Model::preventLazyLoading(! $this->app->environment('production'));
 }
 ```
+
+El `use` va arriba, junto al que ya trae el fichero (`use Illuminate\Support\ServiceProvider;`), y la línea `Model::…` sustituye al comentario `//` que hay dentro de `boot()`. Se usa `environment('production')` y no `isProduction()`: hacen lo mismo, pero `$this->app` está declarado como la interfaz `Application`, que no incluye `isProduction()`, y el editor lo marcaría como un método que no existe.
 
 Por qué: al listar 50 tareas con sus etiquetas, si no se cargan las etiquetas de antemano, Laravel hace 1 consulta para las tareas y otras 50, una por tarea, para las etiquetas. Es el **problema N+1**, el error de rendimiento más común con relaciones. Con esta línea, un test que lo provoque falla.
 
