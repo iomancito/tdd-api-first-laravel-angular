@@ -74,3 +74,7 @@ Los del **Paso 0** del manual: Git, PHP 8.3 o superior, Composer 2, Node.js LTS,
 - Todos los ficheros de texto usan finales de línea LF (`.gitattributes`).
 
 Los detalles están en el apartado 1.5 del manual.
+
+## Licencia
+
+[MIT](LICENSE): puedes usar, copiar, modificar y distribuir esta plantilla libremente, manteniendo el aviso de copyright.
