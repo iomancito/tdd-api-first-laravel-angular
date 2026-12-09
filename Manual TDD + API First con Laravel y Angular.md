@@ -1266,23 +1266,35 @@ export default defineConfig({
 npm run api:generate
 ```
 
-5. **Revisa lo que se ha creado.** Deberías ver una estructura parecida a esta (los nombres exactos pueden variar ligeramente según la versión de orval; ábrelos y compruébalos):
+5. **Revisa lo que se ha creado.** Con orval 8 obtendrás esta estructura (en otras versiones los nombres pueden variar ligeramente; ábrelos y compruébalos):
 
 ```text
 src/app/api/
-├── model/
-│   ├── task.ts                  # export interface Task { …; labels: LabelSummary[] }
-│   ├── labelSummary.ts          # el $ref anidado dentro de Task
+├── model/                           # un fichero por cada componente del contrato
+│   │   # components/schemas
+│   ├── task.ts                      # export interface Task { …; labels: LabelSummary[] }
+│   ├── labelSummary.ts              # el $ref anidado dentro de Task
 │   ├── label.ts
-│   ├── labelIds.ts              # export type LabelIds = number[]
+│   ├── labelIds.ts                  # export type LabelIds = number[]
 │   ├── taskList.ts
+│   ├── taskResponse.ts              # { data: Task }
 │   ├── labelList.ts
-│   ├── createTaskRequest.ts     # { title: string; label_ids?: LabelIds }
+│   ├── labelResponse.ts             # { data: Label }
+│   ├── createTaskRequest.ts         # { title: string; label_ids?: LabelIds }
 │   ├── syncTaskLabelsRequest.ts
 │   ├── createLabelRequest.ts
-│   ├── listTasksParams.ts       # { label?: number }: sale del parámetro LabelFilter
-│   └── index.ts
+│   ├── validationError.ts
+│   ├── validationErrorErrors.ts     # el objeto errors de ValidationError: { [campo]: string[] }
+│   ├── errorMessage.ts              # { message: string }
+│   │   # components/parameters
+│   ├── labelFilterParameter.ts      # export type LabelFilterParameter = number
+│   ├── listTasksParams.ts           # { label?: LabelFilterParameter }: los parámetros de query de listTasks
+│   │   # components/responses
+│   ├── validationErrorResponse.ts   # alias de ValidationError
+│   ├── notFoundResponse.ts          # alias de ErrorMessage
+│   └── index.ts                     # reexporta todos los tipos
 └── endpoints/
+    ├── index.ts                     # reexporta los servicios
     ├── tasks/
     │   ├── tasks.service.ts     # TasksService: listTasks(), createTask(), syncTaskLabels()
     │   └── tasks.msw.ts         # getTasksMock(): handlers MSW para los tests
