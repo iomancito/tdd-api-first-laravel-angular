@@ -463,6 +463,8 @@ Crea el repositorio en GitHub ([guía oficial](https://docs.github.com/repositor
 
 ## Paso 2 · Diseñar el contrato OpenAPI
 
+> **Rama de este paso: `feat/contract-tasks-labels`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c feat/contract-tasks-labels`. Trabaja en ella con un commit `feat(contract): define tareas, etiquetas y su relación m:n`. Al terminar, vuelve a `main`, únela con `git merge --no-ff feat/contract-tasks-labels` y sube `main` y la rama (apartado 1.5).
+
 **Qué se hace:** escribir en `contract/openapi.yaml` la descripción completa de la API: endpoints, datos de entrada, datos de salida, errores y ejemplos.
 
 **Por qué:** es el corazón de API First. Todo lo que viene después (validación, mocks, cliente generado, tests) sale de este fichero. Un contrato claro y con buenos ejemplos ahorra horas de discusiones y de errores de integración.
@@ -980,6 +982,8 @@ git push -u origin feat/contract-tasks-labels   # la rama se conserva, también 
 
 ## Paso 3 · Validar el contrato con Spectral
 
+> **Rama de este paso: `build/contract-lint`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c build/contract-lint`. Trabaja en ella con un commit `build(contract): valida el contrato con Spectral`. Al terminar, vuelve a `main`, únela con `git merge --no-ff build/contract-lint` y sube `main` y la rama (apartado 1.5).
+
 **Qué se hace:** pasar un *linter* por el contrato, es decir, un programa que lo revisa automáticamente buscando errores y malas prácticas.
 
 **Por qué:** un contrato con errores genera mocks, tipos y validaciones incorrectos. Spectral detecta cosas como un `$ref` que apunta a un esquema que no existe, una operación sin `operationId` o una respuesta sin descripción. También permite añadir **reglas propias del equipo** (por ejemplo, «las rutas siempre en plural»), de modo que todos los endpoints sigan el mismo estilo.
@@ -1062,6 +1066,8 @@ Deshaz los dos cambios.
 > Para ver los errores mientras escribes, instala en VS Code la extensión **Spectral** de Stoplight: subraya en rojo los problemas directamente en el YAML.
 
 ## Paso 4 · Servidor mock con Prism
+
+> **Rama de este paso: `build/contract-mock`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c build/contract-mock`. Trabaja en ella con un commit `build(contract): añade el servidor mock con Prism`. Al terminar, vuelve a `main`, únela con `git merge --no-ff build/contract-mock` y sube `main` y la rama (apartado 1.5).
 
 **Qué se hace:** arrancar un servidor HTTP falso que responde exactamente como dice el contrato, sin haber escrito ni una línea de backend.
 
@@ -1182,6 +1188,8 @@ Con Prism arrancado, el `curl` a `/api/tasks` devuelve las dos tareas del ejempl
 
 ## Paso 5 · Generar tipos, cliente Angular y mocks con orval
 
+> **Rama de este paso: `build/frontend-api-client`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c build/frontend-api-client`. Trabaja en ella con un commit `build(frontend): genera tipos, cliente y mocks con orval`. Al terminar, vuelve a `main`, únela con `git merge --no-ff build/frontend-api-client` y sube `main` y la rama (apartado 1.5).
+
 **Qué se hace:** a partir del contrato, generar automáticamente tres cosas para Angular:
 
 1. **Tipos TypeScript** (`Task`, `Label`, `LabelSummary`, `CreateTaskRequest`…): uno por cada schema de `components/schemas`.
@@ -1296,6 +1304,8 @@ export const appConfig: ApplicationConfig = {
 Abre `src/app/api/model/task.ts`: debe contener los cinco campos de `Task`, y `labels` debe ser de tipo `LabelSummary[]`. Después, cambia en el contrato el nombre del campo `title` por `name`, regenera y ejecuta `npx ng build`. Cuando ya tengas el código del Paso 7, el compilador mostrará errores en cada sitio que usaba `title`. Esa es la protección que buscamos. Deshaz el cambio y regenera.
 
 ## Paso 6 · TDD en el backend con Pest
+
+> **Rama de este paso: `feat/backend-tasks-labels`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c feat/backend-tasks-labels`. Trabaja en ella con un commit `feat(backend): …` por cada ciclo en verde. Al terminar, vuelve a `main`, únela con `git merge --no-ff feat/backend-tasks-labels` y sube `main` y la rama (apartado 1.5).
 
 **Qué se hace:** implementar en Laravel las cinco operaciones del contrato siguiendo el ciclo **rojo → verde → refactor**. Se empieza por la relación m:n en la base de datos y después se construyen los endpoints. Cada test de endpoint comprueba el comportamiento y, además, que la respuesta cumple el contrato.
 
@@ -2299,6 +2309,8 @@ La última petición debe devolver la etiqueta *casa* con `"tasks_count":1`. La 
 
 ## Paso 7 · TDD en el frontend con Vitest, Testing Library y MSW
 
+> **Rama de este paso: `feat/frontend-tasks-labels`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c feat/frontend-tasks-labels`. Trabaja en ella con un commit `feat(frontend): …` por cada ciclo en verde. Al terminar, vuelve a `main`, únela con `git merge --no-ff feat/frontend-tasks-labels` y sube `main` y la rama (apartado 1.5).
+
 **Qué se hace:** construir en Angular la pantalla de tareas y etiquetas con tests escritos antes que el código, simulando la API con los mocks generados en el Paso 5. La pantalla muestra cada tarea con sus etiquetas, permite crear tareas marcando etiquetas, crear etiquetas nuevas y filtrar la lista por etiqueta.
 
 **Por qué:**
@@ -2919,6 +2931,8 @@ Y prueba la aplicación de las dos formas:
 
 ## Paso 8 · Tests de extremo a extremo con Playwright
 
+> **Rama de este paso: `test/e2e-tasks-labels`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c test/e2e-tasks-labels`. Trabaja en ella con un commit `test(e2e): añade los flujos de tareas y etiquetas`. Al terminar, vuelve a `main`, únela con `git merge --no-ff test/e2e-tasks-labels` y sube `main` y la rama (apartado 1.5).
+
 **Qué se hace:** escribir tests que abren un navegador real, cargan la aplicación Angular conectada al backend Laravel real y actúan como lo haría una persona: escribir, pulsar botones y comprobar lo que aparece.
 
 **Por qué:** los tests de los Pasos 6 y 7 prueban cada lado por separado. Los tests E2E (*end-to-end*) comprueban que **todo junto funciona**: proxy, rutas, base de datos y navegador. Son más lentos y frágiles, así que se reservan para los **flujos críticos** (crear una tarea, iniciar sesión, pagar…), no para cada detalle.
@@ -3053,6 +3067,8 @@ npx playwright show-report   # informe HTML con los resultados
 Si un test falla, el informe incluye capturas de pantalla y una traza navegable para ver exactamente qué ocurrió. También puedes generar tests grabando lo que haces en el navegador con `npx playwright codegen http://localhost:4200` ([Codegen](https://playwright.dev/docs/codegen)).
 
 ## Paso 9 · Automatizar los tests
+
+> **Rama de este paso: `ci/automation`.** Antes de empezar, créala desde `main`: `git switch main` y después `git switch -c ci/automation`. Trabaja en ella con un commit por herramienta, por ejemplo `ci: añade hooks de Git con Husky y lint-staged`. Al terminar, vuelve a `main`, únela con `git merge --no-ff ci/automation` y sube `main` y la rama (apartado 1.5).
 
 **Qué se hace:** conseguir que los tests se ejecuten solos en tres momentos: mientras programas, antes de cada *commit* y en cada *push* o *pull request* a GitHub.
 
