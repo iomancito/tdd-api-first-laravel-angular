@@ -70,7 +70,7 @@ Los del **Paso 0** del manual: Git, PHP 8.3 o superior, Composer 2, Node.js LTS,
 ## Convenciones
 
 - Mensajes de commit según [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification): `feat(contract): …`, `fix(backend): …`, `test(e2e): …`.
-- Cada cambio en su propia rama (`<tipo>/<descripción>`), unida a `main` con `git merge --no-ff`.
+- Cada cambio en su propia rama (`<tipo>/<descripción>`), unida a `main` con `git merge --no-ff`. Las ramas no se borran: se conservan en local y en GitHub como registro de los cambios.
 - Todos los ficheros de texto usan finales de línea LF (`.gitattributes`).
 
 Los detalles están en el apartado 1.5 del manual.
