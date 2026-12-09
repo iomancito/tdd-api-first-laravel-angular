@@ -1239,14 +1239,20 @@ export default defineConfig({
       schemas: 'src/app/api/model',       // tipos TypeScript
       client: 'angular',                  // genera servicios con HttpClient
       mock: {
-        type: 'msw',                      // genera handlers de MSW
-        useExamples: true,                // usa los example del contrato
+        generators: [                     // una entrada por tipo de mock
+          {
+            type: 'msw',                  // genera handlers de MSW
+            useExamples: true,            // usa los example del contrato
+          },
+        ],
       },
       clean: true,                        // borra lo generado antes de regenerar
     },
   },
 });
 ```
+
+> **orval 8 o superior.** Los mocks se configuran como una lista en `mock.generators`. En versiones anteriores se escribía `mock: { type: 'msw', useExamples: true }`; con orval 8 ese formato falla con el error *«mock.generators must be an array of generator entries»*. Comprueba tu versión con `npx orval --version`.
 
 3. **Añade un script** en `frontend/package.json`:
 
