@@ -152,6 +152,8 @@ Si algún comando dice «command not found», cierra la terminal y abre otra nue
 
 ## Paso 1 · Crear el monorepo, Laravel y Angular
 
+> **¿Partes de la plantilla?** Si has descargado el repositorio plantilla de este manual, el Paso 1 ya está hecho. Lee el apartado 1.4 (arquitectura) y el 1.5 (convenciones de Git), sigue el `README.md` de la plantilla para instalar las dependencias y crear las bases de datos, y continúa en el Paso 2.
+
 **Qué se hace:** crear una carpeta raíz con un repositorio Git que contendrá cuatro partes: el contrato, el backend, el frontend y los tests E2E.
 
 **Por qué un monorepo:** el contrato lo usan tanto el backend como el frontend. Si todo vive en el mismo repositorio, un cambio en el contrato y los cambios de código que provoca van en el mismo *commit* y en la misma revisión. Así nunca quedan desincronizados.
