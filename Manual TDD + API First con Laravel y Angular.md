@@ -1103,8 +1103,11 @@ Verás la lista de rutas que sirve, por ejemplo `GET http://127.0.0.1:4010/api/t
 # Devuelve el example del contrato: dos tareas con sus etiquetas
 curl http://localhost:4010/api/tasks
 
-# Filtrar por etiqueta (parámetro de query LabelFilter)
+# Parámetro de query LabelFilter: Prism lo valida, pero NO filtra (ver abajo)
 curl "http://localhost:4010/api/tasks?label=2"
+
+# Parámetro no válido (no es un entero): Prism lo rechaza con 422
+curl "http://localhost:4010/api/tasks?label=abc"
 
 # Etiquetas con su número de tareas
 curl http://localhost:4010/api/labels
@@ -1135,6 +1138,15 @@ curl -X PUT http://localhost:4010/api/tasks/999/labels \
   -H "Prefer: code=404" \
   -d '{"label_ids":[]}'
 ```
+
+### Qué hace Prism y qué no
+
+Prism no tiene datos ni lógica de negocio. Con cada petición hace dos cosas:
+
+1. **La valida contra el contrato**: URL, método, parámetros y cuerpo. Si algo no cumple el contrato, responde con un error (por ejemplo, `?label=abc` da `422` porque `LabelFilter` exige un entero).
+2. **Si es válida, devuelve el `example` del contrato**: siempre el mismo, sean cuales sean los parámetros.
+
+Por eso `GET /api/tasks?label=2` devuelve **todas** las tareas del ejemplo, igual que `GET /api/tasks`, y un `POST` no guarda nada: la siguiente consulta devuelve la misma lista. No es un fallo. Filtrar y guardar es trabajo del backend real, que se implementa y se prueba en el Paso 6 (el filtro, en el ciclo 3, con `whereHas`). En el Paso 7, los tests del frontend simulan el filtrado con MSW.
 
 ### Opciones útiles
 
