@@ -2952,7 +2952,43 @@ export const routes: Routes = [
 <router-outlet />
 ```
 
-3. **Test por defecto.** El test que trae Angular (`src/app/app.spec.ts`) comprueba el título de la página de bienvenida, que ya no existe. Bórralo o adáptalo.
+3. **Test por defecto.** El test que trae Angular (`src/app/app.spec.ts`) comprueba el título de la página de bienvenida, que ya no existe. En lugar de borrarlo, adáptalo para que compruebe la ruta que acabas de crear: al navegar a `/` se carga la página de tareas.
+
+```ts
+import { provideHttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { screen } from '@testing-library/angular';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { App } from './app';
+import { routes } from './app.routes';
+
+describe('App', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes), provideHttpClient()],
+    });
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('muestra la página de tareas en la ruta raíz', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/');
+
+    // La página carga los datos con los handlers de MSW generados desde el contrato
+    expect(await screen.findByRole('heading', { name: 'Tareas' })).toBeInTheDocument();
+    expect(await screen.findByText('Comprar pan')).toBeInTheDocument();
+  });
+});
+```
+
+`provideRouter(routes)` usa las rutas reales de `app.routes.ts`, así que el test falla si alguien rompe la ruta o el `loadComponent`. `RouterTestingHarness` navega a `/` y espera a que se cargue el componente, aunque sea *lazy*. `provideHttpClient()` hace falta porque la página pide los datos al abrirse; los responde MSW con los `example` del contrato.
 
 ### Comprueba que funciona
 
