@@ -2386,7 +2386,8 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from './testing/msw-server';
 
 // 'error': si un test hace una petición que no está simulada, falla. Así no se cuela ninguna.
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+// (En MSW 3 la opción se llama onUnhandledFrame; en MSW 2 era onUnhandledRequest.)
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 // Cada test empieza con los handlers originales
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
