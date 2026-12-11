@@ -3064,6 +3064,23 @@ export default defineConfig({
 
 Si ya tienes `php artisan serve` arrancado en el puerto 8000, Playwright **reutiliza ese servidor** y no ejecuta el comando: los tests escribirán entonces en `tareas`, la base de datos de desarrollo. Para los E2E, para antes tu servidor con `Ctrl+C`.
 
+Crea también `e2e/tsconfig.json`. Desde TypeScript 6, si una carpeta no tiene `tsconfig.json`, los tipos de `node_modules/@types` ya no se cargan solos, y el editor marca `process` en rojo aunque `@types/node` esté instalado (lo instala `npm init playwright`):
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "tests/**/*.ts"]
+}
+```
+
 3. **Borra el ejemplo** `e2e/tests/example.spec.ts` y crea `e2e/tests/tareas.spec.ts`:
 
 ```ts
