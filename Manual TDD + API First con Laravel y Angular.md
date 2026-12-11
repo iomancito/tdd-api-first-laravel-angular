@@ -2440,6 +2440,8 @@ export const tareas: Task[] = [
 npx ng test
 ```
 
+**Atención:** el modo *watch* solo vigila los ficheros `.spec.ts` que existían al arrancarlo. Los cambios en esos ficheros se detectan al guardar, pero un *spec* **nuevo** no se ejecuta hasta que reinicias: pulsa `q` (o Ctrl+C) y vuelve a lanzar `npx ng test`. Te pasará al empezar cada ciclo de este paso, porque todos empiezan creando un *spec*.
+
 ### 7.2 Ciclo 1 · Componente de presentación (`ui`)
 
 Empezamos por la pieza más simple: una lista que recibe tareas y las pinta con sus etiquetas. No sabe nada de la API.
