@@ -3482,13 +3482,16 @@ Si cualquier job falla, los siguientes no se ejecutan y la regla de la rama impi
 
 ## Paso 10 · Ciclo completo de una funcionalidad nueva
 
-Con todo montado, cada funcionalidad nueva sigue siempre el mismo recorrido. Como ejemplo, imagina que hay que añadir **«marcar una tarea como completada»** (`PATCH /api/tasks/{taskId}`). Gracias a los `$ref`, el contrato de la operación nueva reutiliza casi todo lo que ya existe:
+Con todo montado, cada funcionalidad nueva sigue siempre el mismo recorrido. Como ejemplo, imagina que hay que añadir **«marcar una tarea como completada»** (`PATCH /api/tasks/{taskId}`). Gracias a los `$ref`, el contrato de la operación nueva reutiliza casi todo lo que ya existe.
+
+La operación va dentro de `paths`, entre `/api/tasks` y `/api/tasks/{taskId}/labels`:
 
 ```yaml
   /api/tasks/{taskId}:
     patch:
       operationId: updateTask
       summary: Actualiza una tarea
+      description: Marca la tarea como completada o pendiente y la devuelve con sus etiquetas.
       tags: [Tasks]
       parameters:
         - $ref: '#/components/parameters/TaskId'          # reutilizado
@@ -3520,6 +3523,19 @@ Con todo montado, cada funcionalidad nueva sigue siempre el mismo recorrido. Com
         '422':
           $ref: '#/components/responses/ValidationError'   # reutilizado
 ```
+
+El schema nuevo va en `components.schemas`, junto a los otros de petición (por ejemplo, después de `SyncTaskLabelsRequest`). `completed` es obligatorio porque es lo único que cambia esta operación:
+
+```yaml
+    UpdateTaskRequest:
+      type: object
+      required: [completed]
+      properties:
+        completed:
+          type: boolean
+```
+
+No pegues los dos bloques seguidos al final del fichero: cada uno va en su sección y con su sangría (2 espacios la ruta, 4 el schema). Si falta el schema, `npm run contract:lint` da el error `invalid-ref`; si falta `description`, el aviso `operation-description`.
 
 Cada parte del trabajo va en **su propia rama y su propio pull request**, unido a `main` con un merge sin fast-forward (apartado 1.5). Copia esta lista en una *issue* y ve marcando los pasos.
 
