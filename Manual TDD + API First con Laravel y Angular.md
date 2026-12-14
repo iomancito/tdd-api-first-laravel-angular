@@ -3264,7 +3264,7 @@ git commit --allow-empty -m "feat(api): prueba"
 # ✖ scope must be one of [contract, backend, frontend, e2e, ci, deps]  → rechazado
 
 git commit --allow-empty -m "chore: prueba commitlint"
-# ✔ aceptado (bórralo después con: git reset --hard HEAD~1)
+# ✔ aceptado (bórralo después con: git reset --soft HEAD~1, que deshace el commit sin tocar tus ficheros)
 ```
 
 Los commits de merge (`Merge branch '…'`) no se validan: commitlint los ignora por defecto.
