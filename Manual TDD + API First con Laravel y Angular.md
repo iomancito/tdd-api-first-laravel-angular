@@ -3537,7 +3537,7 @@ El schema nuevo va en `components.schemas`, junto a los otros de petición (por 
 
 No pegues los dos bloques seguidos al final del fichero: cada uno va en su sección y con su sangría (2 espacios la ruta, 4 el schema). Si falta el schema, `npm run contract:lint` da el error `invalid-ref`; si falta `description`, el aviso `operation-description`.
 
-Cada parte del trabajo va en **su propia rama y su propio pull request**, unido a `main` con un merge sin fast-forward (apartado 1.5). Copia esta lista en una *issue* y ve marcando los pasos.
+Cada parte del trabajo va en **su propia rama**. La rama del contrato es la de la funcionalidad: se sube la primera y su pull request se abre enseguida, **aunque el CI salga en rojo**. Las demás ramas salen de ella y se unen a ella con `--no-ff`; con cada push, el pull request se actualiza solo y el CI se vuelve a ejecutar. Cuando todo está en verde, el pull request se une a `main` (apartado 1.5). Copia esta lista en una *issue* y ve marcando los pasos.
 
 **1. Contrato (rama `feat/contract-update-task`)**
 
@@ -3545,35 +3545,54 @@ Cada parte del trabajo va en **su propia rama y su propio pull request**, unido 
 - [ ] Añadir la operación `PATCH /api/tasks/{taskId}` al contrato y el schema `UpdateTaskRequest` en `components/schemas`.
 - [ ] `npm run contract:lint` sin errores (la regla `schema-con-ref` comprueba que no hay schemas en línea).
 - [ ] Commit: `feat(contract): añade la actualización de tareas`.
-- [ ] Pull request **solo con el contrato**, para que backend y frontend lo revisen y lo aprueben. Merge con *Create a merge commit*.
+- [ ] Subir la rama: `git push -u origin feat/contract-update-task`.
+- [ ] Abrir el pull request hacia `main` (**Compare & pull request** en GitHub), para que backend y frontend revisen el contrato. **No se une todavía.**
+- [ ] Revisar los checks. Este es el resultado esperado:
 
-**2. Generación (rama `build/frontend-update-task-client`)**
+| Job | Resultado | Motivo |
+| --- | --- | --- |
+| Contrato | ✔ | El lint y los mensajes de commit son correctos, y oasdiff no ve cambios incompatibles: añadir una operación no rompe a nadie |
+| Backend (Pest) | ✖ | `ContractCoverageTest`: `Failed asserting that a traversable contains 'PATCH /api/tasks/{}'`. El contrato tiene una operación sin ruta en Laravel |
+| Frontend (Vitest) | ✖ | `Ejecuta 'npm run api:generate' y sube los cambios`: el cliente generado no está al día con el contrato |
+| E2E (Playwright) | No se ejecuta | Espera a que backend y frontend pasen |
 
+Es justo lo que tiene que pasar: el CI no deja llegar a `main` un contrato que el código todavía no cumple. Los fallos son la lista de lo que falta, y los bloques siguientes los resuelven uno a uno **en este mismo pull request**, sin abrir otro.
+
+**2. Generación (rama `build/frontend-update-task-client`, desde la del contrato)**
+
+- [ ] Crear la rama: `git switch feat/contract-update-task && git switch -c build/frontend-update-task-client`.
 - [ ] `npm run api:generate` en `frontend/`: aparece `updateTask()` en `TasksService` y su handler en los mocks.
-- [ ] Commit: `build(frontend): regenera el cliente con updateTask`. Pull request y merge.
+- [ ] Commit: `build(frontend): regenera el cliente con updateTask`.
+- [ ] Unirla a la rama del contrato y subir: `git switch feat/contract-update-task && git merge --no-ff build/frontend-update-task-client && git push`.
+- [ ] En el pull request, **Frontend (Vitest)** pasa a verde. **Backend (Pest)** sigue en rojo: falta el endpoint.
 - [ ] Ya se puede trabajar contra Prism: `npm run contract:mock`.
 
-**3. Backend con TDD (rama `feat/backend-update-task`, en paralelo con el frontend)**
+**3. Backend con TDD (rama `feat/backend-update-task`, desde la del contrato, en paralelo con el frontend)**
 
+- [ ] Crear la rama: `git switch feat/contract-update-task && git switch -c feat/backend-update-task`.
 - [ ] 🔴 Test de endpoint: completa una tarea, devuelve 200 con sus etiquetas y cumple el contrato (`toMatchContract('/api/tasks/{taskId}', 'patch')`).
 - [ ] 🔴 Tests de error: 404 con un id inexistente y 422 con datos no válidos.
 - [ ] 🟢 Form Request, Action `UpdateTask` (que devuelve la tarea con `load('labels')`), método en el controlador y ruta. Commit: `feat(backend): permite marcar una tarea como completada`.
 - [ ] 🔵 Refactor; el test de cobertura del contrato también pasa. Si hay cambios, commit `refactor(backend): …`.
-- [ ] Pull request y merge.
+- [ ] Unirla a la rama del contrato y subir: `git switch feat/contract-update-task && git merge --no-ff feat/backend-update-task && git push`. **Backend (Pest)** pasa a verde y, con él, se ejecuta **E2E (Playwright)**.
 
-**4. Frontend con TDD (rama `feat/frontend-update-task`, en paralelo con el backend)**
+**4. Frontend con TDD (rama `feat/frontend-update-task`, desde la del contrato, en paralelo con el backend)**
 
+- [ ] Crear la rama después del bloque 2, para que tenga el cliente generado: `git switch feat/contract-update-task && git switch -c feat/frontend-update-task`.
 - [ ] 🔴 Test del *store*: `toggle(id)` llama a la API y actualiza la tarea en la lista.
 - [ ] 🔴 Test del componente: al pulsar la casilla de una tarea, aparece tachada.
 - [ ] 🟢 Implementación en el *store*, en `TaskListComponent` (un `output`) y en la página. Commit: `feat(frontend): permite completar una tarea desde la lista`.
-- [ ] 🔵 Refactor. Pull request y merge.
+- [ ] 🔵 Refactor.
+- [ ] Unirla a la rama del contrato y subir: `git switch feat/contract-update-task && git merge --no-ff feat/frontend-update-task && git push`.
 
-**5. E2E y entrega (rama `test/e2e-update-task`)**
+**5. E2E y entrega (rama `test/e2e-update-task`, desde la del contrato con backend y frontend ya unidos)**
 
+- [ ] Crear la rama: `git switch feat/contract-update-task && git switch -c test/e2e-update-task`.
 - [ ] Un test de Playwright para el flujo: crear una tarea, completarla y comprobar que sigue completada al recargar. Commit: `test(e2e): comprueba que una tarea completada sigue así al recargar`.
 - [ ] `npm test` en la raíz, en verde.
-- [ ] Push; los cuatro jobs de GitHub Actions en verde (incluida la validación de los mensajes de commit); oasdiff no detecta cambios incompatibles.
-- [ ] Revisión del pull request y merge con *Create a merge commit*.
+- [ ] Unirla a la rama del contrato y subir: `git switch feat/contract-update-task && git merge --no-ff test/e2e-update-task && git push`.
+- [ ] En el pull request, los cuatro jobs en verde (incluida la validación de los mensajes de commit); oasdiff no detecta cambios incompatibles.
+- [ ] Revisión del pull request y merge con *Create a merge commit*. Después, actualiza tu copia: `git switch main && git pull`.
 
 **Ejercicio para practicar la relación m:n:** el contrato y el backend ya tienen `PUT /api/tasks/{taskId}/labels`, pero la interfaz no lo usa. Añade con TDD la edición de las etiquetas de una tarea existente: un test del *store* para `syncLabels(taskId, labelIds)` que llame a `syncTaskLabels()`, un test de la página y un test E2E.
 
