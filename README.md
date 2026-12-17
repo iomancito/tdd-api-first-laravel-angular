@@ -1,6 +1,6 @@
 # Plantilla: TDD + API First con Laravel y Angular
 
-Punto de partida del tutorial [Manual: TDD + API First con Laravel y Angular](<Manual TDD + API First con Laravel y Angular.md>). Con esta plantilla tienes hecho el **Paso 1** del manual y puedes empezar directamente por el **Paso 2: Diseñar el contrato OpenAPI**.
+Punto de partida del tutorial [Manual: TDD + API First con Laravel y Angular](<Manual TDD + API First con Laravel y Angular.md>) (o de su [versión para GitLab](<Manual TDD + API First con Laravel y Angular (GitLab).md>)). Con esta plantilla tienes hecho el **Paso 1** del manual y puedes empezar directamente por el **Paso 2: Diseñar el contrato OpenAPI**.
 
 ## Qué contiene
 
@@ -10,7 +10,8 @@ Punto de partida del tutorial [Manual: TDD + API First con Laravel y Angular](<M
 | `frontend/` | Angular 22 con Vitest como ejecutor de tests |
 | `contract/` | Vacía: aquí irá el contrato OpenAPI (Paso 2) |
 | `e2e/` | Vacía: aquí irán los tests de Playwright (Paso 8) |
-| `Manual TDD + API First con Laravel y Angular.md` | El tutorial completo |
+| `Manual TDD + API First con Laravel y Angular.md` | El tutorial completo, con el repositorio en GitHub (GitHub Actions) |
+| `Manual TDD + API First con Laravel y Angular (GitLab).md` | El mismo tutorial, con el repositorio en GitLab (GitLab CI/CD) |
 
 ## Requisitos
 
